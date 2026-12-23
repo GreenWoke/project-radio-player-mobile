@@ -6,17 +6,21 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRadioState } from "@/radio/radio-provider";
 import { stations, type StationId } from "@/radio/stations";
 
-const icons: Record<StationId, number> = {
-  underground: require("@/assets/stations/underground-icon.png"),
-  "project-fm": require("@/assets/stations/project-fm-icon.png"),
-  "rugged-raw": require("@/assets/stations/rugged-raw-icon.png"),
-  dogstar: require("@/assets/stations/dogstar-icon.png"),
-};
+type TabInfo = { icon: number; label: string; name: string; stationId?: StationId };
 
-/** Routes are named after their station, except the first, which has to be "index". */
-function stationIdForRoute(routeName: string) {
-  return (routeName === "index" ? "underground" : routeName) as StationId;
+function stationTab(stationId: StationId, icon: number): TabInfo {
+  const { shortName, name } = stations[stationId];
+  return { icon, label: shortName, name, stationId };
 }
+
+/** One entry for each screen in src/app. */
+const tabs: Record<string, TabInfo> = {
+  index: { icon: require("@/assets/tuner/icon.png"), label: "Tuner", name: "Tuner" },
+  underground: stationTab("underground", require("@/assets/stations/underground-icon.png")),
+  "project-fm": stationTab("project-fm", require("@/assets/stations/project-fm-icon.png")),
+  "rugged-raw": stationTab("rugged-raw", require("@/assets/stations/rugged-raw-icon.png")),
+  dogstar: stationTab("dogstar", require("@/assets/stations/dogstar-icon.png")),
+};
 
 export function StationBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
@@ -26,8 +30,9 @@ export function StationBar({ state, emitter, navigateToTab }: BottomTabBarProps)
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 8) }]} role="tablist">
       {state.routes.map((route, index) => {
         const isFocused = state.index === index;
-        const id = stationIdForRoute(route.name);
-        const isOnAir = tunedStation.id === id && playback === "playing";
+        const tab = tabs[route.name];
+        if (!tab) return null;
+        const isOnAir = tunedStation.id === tab.stationId && playback === "playing";
 
         const handlePress = () => {
           const event = emitter.emit({
@@ -45,11 +50,11 @@ export function StationBar({ state, emitter, navigateToTab }: BottomTabBarProps)
             style={styles.item}
             role="tab"
             aria-selected={isFocused}
-            aria-label={isOnAir ? `${stations[id].name}, playing` : stations[id].name}
+            aria-label={isOnAir ? `${tab.name}, playing` : tab.name}
           >
             <View style={[styles.indicator, isFocused && styles.indicatorFocused]} />
             <Image
-              source={icons[id]}
+              source={tab.icon}
               style={[styles.icon, !isFocused && styles.dimmed]}
               contentFit="contain"
             />
@@ -58,7 +63,7 @@ export function StationBar({ state, emitter, navigateToTab }: BottomTabBarProps)
               numberOfLines={1}
               maxFontSizeMultiplier={1.2}
             >
-              {stations[id].shortName}
+              {tab.label}
             </Text>
           </Pressable>
         );

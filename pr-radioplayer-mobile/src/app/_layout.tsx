@@ -23,6 +23,7 @@ export default function RootLayout() {
     <RadioProvider>
       <Tabs tabBar={(props) => <StationBar {...props} />} screenOptions={{ headerShown: false }}>
         <Tabs.Screen name="index" />
+        <Tabs.Screen name="underground" />
         <Tabs.Screen name="project-fm" />
         <Tabs.Screen name="rugged-raw" />
         <Tabs.Screen name="dogstar" />
